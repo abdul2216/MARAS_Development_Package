@@ -1,0 +1,20 @@
+# Evaluation only. Prepare and verify a separate database before applying.
+# Do not attach the legacy database or supply an admin URL here.
+services:
+  - type: web
+    name: maras-staging-eval
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: maras-staging
+    autoDeployTrigger: "off"
+    buildCommand: npm ci && npm run lint && npm test
+    startCommand: npm run stage
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST
+        value: "0.0.0.0"
+      - key: APP_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
