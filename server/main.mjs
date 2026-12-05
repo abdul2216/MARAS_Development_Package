@@ -1,0 +1,13 @@
+import {makePool,checkRuntime} from './db.mjs';
+import {createApp} from './http.mjs';
+const appOrigin=new URL(process.env.APP_ORIGIN??'http://127.0.0.1:4180');
+const isLocal=['127.0.0.1','localhost','[::1]'].includes(appOrigin.hostname);
+const secure=appOrigin.protocol==='https:';
+const host=process.env.HOST??'127.0.0.1';
+if(!process.env.DATABASE_URL||(!secure&&(!isLocal||!['127.0.0.1','::1','localhost'].includes(host))))throw Error('DATABASE_URL required; HTTPS required except on loopback');
+const pool=makePool(process.env.DATABASE_URL);
+await checkRuntime(pool);
+const server=createApp(pool,{origin:appOrigin.origin,secure});
+server.listen(Number(process.env.PORT??4180),host,()=>console.log('MARAS staging server listening'));
+const close=()=>server.close(()=>pool.end().catch(()=>{}));
+process.on('SIGINT',close); process.on('SIGTERM',close);
